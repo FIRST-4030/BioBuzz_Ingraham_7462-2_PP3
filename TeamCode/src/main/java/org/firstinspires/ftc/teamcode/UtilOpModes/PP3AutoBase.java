@@ -40,7 +40,7 @@ public class PP3AutoBase extends OpMode {
         Scheduler.reset();
         //initializes follower
 //        follower = Constants.create(hardwareMap);
-        follower = controlHub.getRobotSpecificPedroConstants();
+        follower = controlHub.createRobotSpecificFollower();
 
         //sets pose to "start" PUT START POSE HERE
         follower.setPose(poses.startPosLeft);

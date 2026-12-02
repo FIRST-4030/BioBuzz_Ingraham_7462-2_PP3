@@ -21,7 +21,7 @@ public class ControlHub {
 
     public enum BotIdentification {
         BIOBUZZ_COMPETITION,
-        BIOBUZZ_DEMO,
+        DEMO,
         UNKNOWN
     }
 
@@ -106,8 +106,8 @@ public class ControlHub {
         switch (botIdentification) {
             case BIOBUZZ_COMPETITION:
                 return "BIOBUZZ_COMPETITION";
-            case BIOBUZZ_DEMO:
-                return "BIOBUZZ_DEMO";
+            case DEMO:
+                return "DEMO";
             default:
                 return "UNKNOWN";
         }
@@ -121,18 +121,18 @@ public class ControlHub {
         switch (string) {
             case "BIOBUZZ_COMPETITION":
                 return BotIdentification.BIOBUZZ_COMPETITION;
-            case "BIOBUZZ_DEMO":
-                return BotIdentification.BIOBUZZ_DEMO;
+            case "DEMO":
+                return BotIdentification.DEMO;
             default:
                 return BotIdentification.UNKNOWN;
         }
     }
 
-    public Follower getRobotSpecificPedroConstants() {
+    public Follower createRobotSpecificFollower() {
         switch (getBotIdentification()) {
             case BIOBUZZ_COMPETITION:
                 return ConstantsBioBuzzCompetitionBot.create(hardwareMap);
-            case BIOBUZZ_DEMO:
+            case DEMO:
                 return ConstantsBioBuzzDemoBot.create(hardwareMap);
             default:
                 return ConstantsBioBuzzCompetitionBot.create(hardwareMap); // Return competition constants
@@ -141,7 +141,7 @@ public class ControlHub {
 
     public void processBotIdentificationTelemetry(Telemetry telemetry) {
         telemetry.addLine("--- BOT IDENTIFICATION ---");
-        telemetry.addData("This robot will use the pedro constants for", this.botIdentificationToString(this.getBotIdentification()));
+        telemetry.addData("This robot will use the Pedro constants for", this.botIdentificationToString(this.getBotIdentification()));
         if (this.isFallBack()) {
             telemetry.addLine("");
             telemetry.addLine("(WARNING: this is a fallback; bot identification is not configured or ControlHub.txt is " +

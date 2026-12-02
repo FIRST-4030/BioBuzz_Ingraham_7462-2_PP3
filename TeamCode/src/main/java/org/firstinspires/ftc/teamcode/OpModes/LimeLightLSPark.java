@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.OpModes;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
@@ -6,29 +6,36 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.lazy;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
+import org.firstinspires.ftc.teamcode.BiobuzzShooter;
+import org.firstinspires.ftc.teamcode.Collector;
+import org.firstinspires.ftc.teamcode.ControlHub;
+import org.firstinspires.ftc.teamcode.Limelight;
+import org.firstinspires.ftc.teamcode.Poses;
+
 import java.util.function.BooleanSupplier;
 
-@Autonomous(name = "Limelight test")
-public class LimelightTest extends OpMode {
+@Autonomous(name = "Left Side Park")
+public class LimeLightLSPark extends OpMode {
     //Components and stuff
     ControlHub controlHub;
     private Follower follower;
     private Collector collector;
-    private BiobuzzLimelight limelight;
+    private Limelight limelight;
     private BiobuzzShooter shooter;
-    private Limelight l;
 
     //bank of poses
     Poses poses = new Poses();
@@ -55,6 +62,10 @@ public class LimelightTest extends OpMode {
         return curve(currentPose, poses.of(24, 24), poses.parkPosLeft).linear(currentPose, poses.parkPosLeft);
     }
 
+    private Path shootToOppositeSideShoot(){
+        return curve(poses.shootPosLeft, poses.middle, poses.oppositeSideShootPosLeft).linear(poses.shootPosLeft, poses.oppositeSideShootPosLeft);
+    }
+
 
     /**
      * Set stuff up
@@ -64,16 +75,15 @@ public class LimelightTest extends OpMode {
         //initialize components
         controlHub = new ControlHub(hardwareMap);
         collector = new Collector(hardwareMap);
-        limelight = new BiobuzzLimelight(hardwareMap);
-        l = new Limelight(hardwareMap);
-        shooter = new BiobuzzShooter(hardwareMap, l);
+        limelight = new Limelight(hardwareMap);
+        shooter = new BiobuzzShooter(hardwareMap, limelight);
 
-        //april tag pipeline
-        limelight.setPipeline(2);
+        //April tag pipeline
+        limelight.setPipeline(1);
 
         //Reset movements
         Scheduler.reset();
-        follower = controlHub.getRobotSpecificPedroConstants();
+        follower = controlHub.createRobotSpecificFollower();
 
         //sets pose to "start"
         follower.setPose(poses.startPosLeft);
@@ -95,14 +105,12 @@ public class LimelightTest extends OpMode {
     public void loop() {
         shooter.overridePower();
         collector.setCollector();
-        limelight.update();
+        limelight.updateData();
         Scheduler.execute();
         follower.update();
-        telemetry.addData("can see hive blue scoring", limelight.canSeeTagWithID(limelight.Blue_ScoringIDs));
-        telemetry.addData("can see hive blue audience", limelight.canSeeTagWithID(limelight.Blue_AudienceIDs));
-        telemetry.addData("can see hive red scoring", limelight.canSeeTagWithID(limelight.Red_ScoringIDs));
-        telemetry.addData("can see hive red audience", limelight.canSeeTagWithID(limelight.Red_AudienceIDs));
-
+        telemetry.addData("can see hive", limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING));
+        telemetry.addData("can see other hive", limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE));
+        telemetry.addData("shooter at speed", shooter.atSpeed());
     }
 
     /**
@@ -110,21 +118,38 @@ public class LimelightTest extends OpMode {
      * Important Lambdas:   instant runs a code bite
      * follow schedules a path to follow
      * wait until waits until a bool is met
-     *
-     * @return returns sequential containing the routine
      **/
+    public BooleanSupplier isAtVelocity = () -> shooter.atSpeed();
 
     private Command autoLogic() {
-        BooleanSupplier isAtVelocity = () -> shooter.atSpeed();
+
         return sequential(
                 instant(() -> {
                     collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
                     shooter.setShooterServos(false);
                     shooter.resetTargetVelocity();
-                    //shooter.setBackSpinPower(4000, 4000);
-                    shooter.setBackSpinTargetVelocity(4000);
+                    shooter.setBackSpinTargetVelocity(1700);
                 }),
-                follow(follower, startToShoot())
+                follow(follower, startToShoot()),
+                instant(() -> shooter.setTargetVelocity(-1700)),
+                lazy(() -> waitUntil(isAtVelocity)),
+                waitMs(2000),
+                instant(() -> shooter.setShooterServos(true)),
+                waitMs(3000),
+                follow(follower, shootToPreCollect()),
+                instant(() -> {
+                    collector.setCollectorSpeed(Collector.CollectorMode.REVERSED);
+                    waitMs(1000);
+                    collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
+                    shooter.setShooterServos(false);
+                }),
+                follow(follower, preCollectToCollect()),
+                follow(follower, collectToShoot()),
+                follow(follower, shootToOppositeSideShoot()),
+                lazy(() -> waitUntil(isAtVelocity)),
+                instant(() -> shooter.setShooterServos(true)),
+                waitMs(5000),
+                instant(() -> shooter.setShooterServos(false))
         );
     }
 
@@ -139,7 +164,7 @@ public class LimelightTest extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 deadline(
-                        waitMs(30000),
+                        waitMs(22000),
                         autoLogic()
                 ),
                 instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.IDLE)),
@@ -147,4 +172,3 @@ public class LimelightTest extends OpMode {
         );
     }
 }
-

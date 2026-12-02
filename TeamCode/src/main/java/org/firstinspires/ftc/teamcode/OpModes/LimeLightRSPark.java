@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.OpModes;
 
-import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
@@ -13,13 +12,13 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
+import org.firstinspires.ftc.generalUtilities.Blackboard;
 import org.firstinspires.ftc.teamcode.BiobuzzShooter;
 import org.firstinspires.ftc.teamcode.Collector;
 import org.firstinspires.ftc.teamcode.ControlHub;
@@ -28,8 +27,8 @@ import org.firstinspires.ftc.teamcode.Poses;
 
 import java.util.function.BooleanSupplier;
 
-@Autonomous(name = "Left side park auto")
-public class limelightLSPark extends OpMode {
+@Autonomous(name = "Right Side Park")
+public class LimeLightRSPark extends OpMode {
     //Components and stuff
     ControlHub controlHub;
     private Follower follower;
@@ -42,26 +41,21 @@ public class limelightLSPark extends OpMode {
 
     //Path methods
     private Path startToShoot() {
-        return line(poses.startPosLeft, poses.shootPosLeft).linear(poses.startPosLeft, poses.shootPosLeft);
+        return line(poses.startPosRight, poses.shootPosRight).linear(poses.startPosRight, poses.shootPosRight);
     }
 
-    private Path collectToShoot() {
-        return line(poses.collectPosLeft, poses.shootPosLeft).linear(poses.collectPosLeft, poses.shootPosLeft);
+    private Path shootToPrePark() {
+        return line(poses.shootPosRight, poses.preParkPosRight).linear(poses.shootPosRight, poses.preParkPosRight);
     }
 
-    private Path shootToPreCollect() {
-        return line(poses.shootPosLeft, poses.preCollectPoseLeft).facingPoint(poses.collectPosLeft);
-    }
-
-    private Path preCollectToCollect() {
-        return line(poses.preCollectPoseLeft, poses.collectPosLeft).facingPoint(poses.collectPosLeft);
+    private Path preParkToPark() {
+        return line(poses.preParkPosRight, poses.parkPosRight).linear(poses.preParkPosRight, poses.parkPosRight);
     }
 
     private Path robotToPark() {
         Pose currentPose = follower.pose();
-        return curve(currentPose, poses.of(24, 24), poses.parkPosLeft).linear(currentPose, poses.parkPosLeft);
+        return line(currentPose, poses.preParkPosRight).linear(currentPose, poses.preParkPosRight);
     }
-
 
     /**
      * Set stuff up
@@ -74,16 +68,34 @@ public class limelightLSPark extends OpMode {
         limelight = new Limelight(hardwareMap);
         shooter = new BiobuzzShooter(hardwareMap, limelight);
 
-        //april tag pipeline
+        //April tag pipeline
         limelight.setPipeline(1);
 
         //Reset movements
         Scheduler.reset();
-        follower = controlHub.getRobotSpecificPedroConstants();
+        follower = controlHub.createRobotSpecificFollower();
 
         //sets pose to "start"
-        follower.setPose(poses.startPosLeft);
+        follower.setPose(poses.startPosRight);
         follower.update();
+    }
+
+    /**
+     * set team
+     */
+    @Override
+    public void init_loop() {
+        if (gamepad1.right_bumper) {
+            if (gamepad1.bWasPressed()) {
+                Blackboard.setAlliance(Blackboard.Alliance.RED);
+            } else if (gamepad1.xWasPressed()) {
+                Blackboard.setAlliance(Blackboard.Alliance.BLUE);
+            }
+        }
+
+        telemetry.addLine("[RB + X: BLUE ALLIANCE]");
+        telemetry.addLine("[RB + B: RED ALLIANCE]");
+        telemetry.addData("Alliance", Blackboard.getAlliance());
     }
 
     /**
@@ -95,7 +107,7 @@ public class limelightLSPark extends OpMode {
     }
 
     /**
-     * Runs every something
+     * Runs every something I honestly don't know
      **/
     @Override
     public void loop() {
@@ -104,8 +116,8 @@ public class limelightLSPark extends OpMode {
         limelight.updateData();
         Scheduler.execute();
         follower.update();
-        telemetry.addData("can see hive", limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING));
-        telemetry.addData("can see other hive", limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE));
+        telemetry.addData("can see hive", limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_AUDIENCE));
+        telemetry.addData("can see other hive", limelight.canSeeHiveCell(Limelight.HiveCell.RED_SCORING));
         telemetry.addData("shooter at speed", shooter.atSpeed());
     }
 
@@ -114,50 +126,29 @@ public class limelightLSPark extends OpMode {
      * Important Lambdas:   instant runs a code bite
      * follow schedules a path to follow
      * wait until waits until a bool is met
-     *
-     * @return returns sequential containing the routine
      **/
     public BooleanSupplier isAtVelocity = () -> shooter.atSpeed();
 
     private Command autoLogic() {
-
-        CommandBuilder sequential = sequential(
+        return sequential(
                 instant(() -> {
                     collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
                     shooter.setShooterServos(false);
                     shooter.resetTargetVelocity();
                     //shooter.setBackSpinPower(0.8);
                     shooter.setBackSpinTargetVelocity(5000);
+                    shooter.setTargetVelocity(-1460);
                 }),
                 follow(follower, startToShoot()),
-//                waitUntil(() ->
-//                        limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE) ||
-//                        limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING)
-//                ),
-                instant(() -> shooter.setTargetVelocity(-1440)),
+                waitUntil(() ->
+                        limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_AUDIENCE) ||
+                                limelight.canSeeHiveCell(Limelight.HiveCell.RED_SCORING)
+                ),
                 lazy(() -> waitUntil(isAtVelocity)),
                 waitMs(2000),
-                instant(() -> shooter.setShooterServos(true)),
-                waitMs(3000),
-                follow(follower, shootToPreCollect()),
-                instant(() -> {
-                    collector.setCollectorSpeed(Collector.CollectorMode.REVERSED);
-                    waitMs(1000);
-                    collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
-                    shooter.setShooterServos(false);
-                }),
-                follow(follower, preCollectToCollect()),
-                follow(follower, collectToShoot()),
-//                waitUntil(() ->
-//                        limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE) ||
-//                        limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING)
-//                ),
-                lazy(() -> waitUntil(isAtVelocity)),
-                instant(() -> shooter.setShooterServos(true)),
-                waitMs(5000),
-                instant(() -> shooter.setShooterServos(false))
+                instant(() -> shooter.setShooterServos(true))
+
         );
-        return sequential;
     }
 
 
@@ -171,11 +162,11 @@ public class limelightLSPark extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 deadline(
-                        waitMs(22000),
+                        waitMs(20000),
                         autoLogic()
                 ),
-                instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.IDLE)),
-                lazy(() -> follow(follower, robotToPark()))
+                lazy(() -> follow(follower, robotToPark())),
+                instant(() -> follow(follower, preParkToPark()))
         );
     }
 }

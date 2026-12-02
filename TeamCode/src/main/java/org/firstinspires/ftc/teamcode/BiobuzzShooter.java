@@ -26,13 +26,12 @@ public class BiobuzzShooter {
     private double veloPower = 0;
     private double veloError;
     private double backKvelo = 0.000174; // power multiplier for rotations per second
-    private double backKp = 0.00012; // FeedBack term is Kp (proportional term)
+    private double backKp = 0.00038; // FeedBack term is Kp (proportional term)
     private double backVeloPower = 0;
     private double backVeloError;
 
     public double targetVelocity = 0;
     public double backTargetVelo = 0;
-    //public double nectarBackTargetVelo = 0;
     public double SHOOTER_CLOSE_SPEED = -1400;
     public double SHOOTER_FAR_SPEED = -1800;
 
@@ -56,10 +55,7 @@ public class BiobuzzShooter {
         pollenServo = hardwareMap.get(Servo.class, "pollenServo");
 
         backSpinMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "backSpinMotor");
-//        nectarBackSpin = (DcMotorEx) hardwareMap.get(DcMotor.class, "nectarBackSpin");
-//        nectarBackSpin.setDirection(DcMotor.Direction.FORWARD);
-//        pollenBackSpin = (DcMotorEx) hardwareMap.get(DcMotor.class, "pollenBackSpin");
-//        pollenBackSpin.setDirection(DcMotor.Direction.REVERSE);
+        backSpinMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         this.limelight = limelight;
     }
@@ -81,15 +77,15 @@ public class BiobuzzShooter {
     }
 
     public void setBackSpinPower(double power) {
-        backSpinMotor.setPower(-power);
+        backSpinMotor.setPower(power);
     }
 
     public void setShooterServos(boolean open) {
         if (open) {
-            nectarServo.setPosition(0.7);
+            nectarServo.setPosition(0.15);
             pollenServo.setPosition(0.5);
         } else {
-            nectarServo.setPosition(0.2);
+            nectarServo.setPosition(0.65);
             pollenServo.setPosition(0.1);
         }
     }
@@ -97,6 +93,16 @@ public class BiobuzzShooter {
     public void setPower(double power) {
         pollenMotor.setPower(power);
         nectarMotor.setPower(power);
+    }
+
+    public double getDistance() {
+        //return ((-0.0115 * limelight.getTa()) + 1.95);
+        return ((limelight.getTa() - 1.95) / -0.0115);
+
+        /*
+            This distance seems to fluctuate wildly, as does the Ta value provided by the limelight
+            Also, this does not return a correct value at the moment
+         */
     }
 
     public void resetTargetVelocity() {
@@ -133,6 +139,6 @@ public class BiobuzzShooter {
     }
 
     public int getTicks() {
-        return pollenMotor.getCurrentPosition();
+        return nectarMotor.getCurrentPosition();
     }
 }
