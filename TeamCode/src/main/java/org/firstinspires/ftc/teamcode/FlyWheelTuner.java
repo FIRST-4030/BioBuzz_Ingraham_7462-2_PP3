@@ -15,7 +15,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 @TeleOp(name = "Flywheel K Term Tuner")
 //@Disabled //comment this out when ready to add to android phone
 public class FlyWheelTuner extends OpMode {
-    Shooter shooter;
+//    Shooter shooter;
     Collector collector;
 
     private double Kvelo = 0;  // modified while opmode runs
@@ -30,8 +30,8 @@ public class FlyWheelTuner extends OpMode {
 
     @Override
     public void init() {
-        shooter = new Shooter(hardwareMap, "backSpinMotor", false);
-        shooter.setControllerValues(0, Kvelo);
+//        shooter = new Shooter(hardwareMap, "backSpinMotor", false);
+//        shooter.setControllerValues(0, Kvelo);
 
         collector = new Collector(hardwareMap);
      }
@@ -42,30 +42,30 @@ public class FlyWheelTuner extends OpMode {
     public void init_loop() {
 
         // allow the user to change the motor power and see the velocity and Kvelo
-        velocity = shooter.getVelocity();
-        Kvelo = power/velocity;
-
-        if (gamepad1.dpadUpWasPressed()) power += 0.01;
-        else if (gamepad1.dpadDownWasPressed()) power -= 0.01;
-
-        //shooter.setControllerValues(Kp, Kvelo);
-        shooter.overridePower(); // shooter motor speed controller
-
-        telemetry.addLine("Tune the Kvelo term now.");
-
-        telemetry.addData("Shooter power DPAD +UP -DOWN", power);
-
-        shooter.setPower(power);
-        telemetry.addData("Shooter Speed"," %.1f", velocity);
-        telemetry.addData("Kvelo term (power/velocity)"," %.6f", Kvelo);
-
-        telemetry.update();
+//        velocity = shooter.getVelocity();
+//        Kvelo = power/velocity;
+//
+//        if (gamepad1.dpadUpWasPressed()) power += 0.01;
+//        else if (gamepad1.dpadDownWasPressed()) power -= 0.01;
+//
+//        //shooter.setControllerValues(Kp, Kvelo);
+//        shooter.overridePower(); // shooter motor speed controller
+//
+//        telemetry.addLine("Tune the Kvelo term now.");
+//
+//        telemetry.addData("Shooter power DPAD +UP -DOWN", power);
+//
+//        shooter.setPower(power);
+//        telemetry.addData("Shooter Speed"," %.1f", velocity);
+//        telemetry.addData("Kvelo term (power/velocity)"," %.6f", Kvelo);
+//
+//        telemetry.update();
     }
 
     @Override
     public void start() {
-        shooter.setTargetVelocity(velocity);
-        shooter.setControllerValues(Kp, Kvelo);
+//        shooter.setTargetVelocity(velocity);
+//        shooter.setControllerValues(Kp, Kvelo);
     }
 
     @Override
@@ -79,15 +79,15 @@ public class FlyWheelTuner extends OpMode {
 
         telemetry.addData("Kp term DPAD +UP -DOWN", " %.7f", Kp);
 
-        if (gamepad1.dpadUpWasPressed()) Kp += 0.00002;
-        else if (gamepad1.dpadDownWasPressed()) Kp -= 0.00002;
-        telemetry.addLine(String.format("Target Velo, Y and A, Velo %.1f ,    Velo %.1f",
-                velocity,shooter.getVelocity()));
-        if (gamepad1.yWasReleased()) {
-            velocity += 100;
-        } else if (gamepad1.aWasReleased()) {
-            velocity -= 100;
-        }
+//        if (gamepad1.dpadUpWasPressed()) Kp += 0.00002;
+//        else if (gamepad1.dpadDownWasPressed()) Kp -= 0.00002;
+//        telemetry.addLine(String.format("Target Velo, Y and A, Velo %.1f ,    Velo %.1f",
+//                velocity,shooter.getVelocity()));
+//        if (gamepad1.yWasReleased()) {
+//            velocity += 100;
+//        } else if (gamepad1.aWasReleased()) {
+//            velocity -= 100;
+//        }
 
         collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
         collector.setCollector();
@@ -95,20 +95,20 @@ public class FlyWheelTuner extends OpMode {
         //telemetry.addData("Target velocity"," %.1f", IDLEPOWER);
         //telemetry.addData("shooter Current Velocity",String.format(" %.1f", shooter.getVelocity()));
         //telemetry.addData("Shooter Power"," %.3f", shooter.getPower());
-        telemetry.addData("Power from Kp term:"," %.6f", shooter.getVeloPower());
+//        telemetry.addData("Power from Kp term:"," %.6f", shooter.getVeloPower());
 
         telemetry.update();
 
-        shooter.setTargetVelocity(velocity);
-        shooter.setControllerValues(Kp, Kvelo);
-        shooter.overridePower(); // shooter motor speed controller
+//        shooter.setTargetVelocity(velocity);
+//        shooter.setControllerValues(Kp, Kvelo);
+//        shooter.overridePower(); // shooter motor speed controller
 
         // Data log
         // Note that the order in which we set datalog fields
         // does *not* matter! Order is configured inside the Datalog class constructor.
-        datalog.shooterVelocity.set(shooter.getVelocity());
-        datalog.targetVelocity.set(shooter.getTargetVelocity());
-        datalog.shooterPower.set(shooter.getPower());
+//        datalog.shooterVelocity.set(shooter.getVelocity());
+//        datalog.targetVelocity.set(shooter.getTargetVelocity());
+//        datalog.shooterPower.set(shooter.getPower());
         datalog.writeLine();
 
     }

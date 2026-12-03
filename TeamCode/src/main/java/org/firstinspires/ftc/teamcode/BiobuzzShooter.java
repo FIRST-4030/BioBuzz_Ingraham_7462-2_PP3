@@ -10,7 +10,7 @@ public class BiobuzzShooter {
 
     DcMotorEx nectarMotor;
     DcMotorEx pollenMotor;
-    DcMotorEx backSpinMotor;
+//    DcMotorEx backSpinMotor;
 
     Servo nectarServo;
     Servo pollenServo;
@@ -54,8 +54,8 @@ public class BiobuzzShooter {
 
         pollenServo = hardwareMap.get(Servo.class, "pollenServo");
 
-        backSpinMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "backSpinMotor");
-        backSpinMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+//        backSpinMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "backSpinMotor");
+//        backSpinMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         this.limelight = limelight;
     }
@@ -69,16 +69,16 @@ public class BiobuzzShooter {
         nectarMotor.setPower(setPower);
         pollenMotor.setPower(setPower);
 
-        double pollenBackCurrentVelocity = getBackSpinVelocity();
-        backVeloError = backTargetVelo - pollenBackCurrentVelocity;
+//        double pollenBackCurrentVelocity = getBackSpinVelocity();
+//        backVeloError = backTargetVelo - pollenBackCurrentVelocity;
         backVeloPower = backVeloError * backKp;
         double setBackPower = backTargetVelo * backKvelo + backVeloPower;
-        setBackSpinPower(setBackPower);
+//        setBackSpinPower(setBackPower);
     }
 
-    public void setBackSpinPower(double power) {
-        backSpinMotor.setPower(power);
-    }
+//    public void setBackSpinPower(double power) {
+//        backSpinMotor.setPower(power);
+//    }
 
     public void setShooterServos(boolean open) {
         if (open) {
@@ -119,9 +119,9 @@ public class BiobuzzShooter {
         return (nectarMotor.getVelocity() / TICKS_REV) * 60 * GEAR_RATIO;
     }
 
-    public double getBackSpinVelocity() {
-        return (backSpinMotor.getVelocity() / TICKS_REV) * 60;
-    }
+//    public double getBackSpinVelocity() {
+//        return (backSpinMotor.getVelocity() / TICKS_REV) * 60;
+//    }
 
     public boolean atSpeed() {
         return (1 - errorMargin) * targetVelocity > this.getVelocity() &&

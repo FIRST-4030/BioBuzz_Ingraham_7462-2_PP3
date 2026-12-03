@@ -175,7 +175,7 @@ public class TeleOp_New extends OpMode {
         telemetry.addLine("-------");
 
         telemetry.addData("Backspin Target", backSpinnerSpeedRPM);
-        telemetry.addData("Backspin Velocity", shooter.getBackSpinVelocity());
+//        telemetry.addData("Backspin Velocity", shooter.getBackSpinVelocity());
 
         telemetry.addLine("---------");
 
