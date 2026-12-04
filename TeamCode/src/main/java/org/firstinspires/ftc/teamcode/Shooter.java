@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 /**
@@ -32,7 +33,7 @@ public class Shooter {
     public Shooter(HardwareMap hardwareMap, String rightName, Boolean dir) {
         //nectarShooter = (DcMotorEx) hardwareMap.get(DcMotor.class, leftName);
         pollenShooter = (DcMotorEx) hardwareMap.get((DcMotor.class), rightName);
-        //shooter.setDirection(DcMotor.Direction.FORWARD);
+//        shooter.setDirection(DcMotor.Direction.FORWARD);
         //nectarShooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         //nectarShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         pollenShooter.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);

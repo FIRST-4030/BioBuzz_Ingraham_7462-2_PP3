@@ -12,6 +12,8 @@ import org.firstinspires.ftc.teamcode.Chassis;
 import org.firstinspires.ftc.teamcode.ControlHub;
 import org.firstinspires.ftc.teamcode.Limelight;
 
+import java.util.Arrays;
+
 @TeleOp(name = "TeleOp")
 public class TeleOp_New extends OpMode {
 
@@ -25,7 +27,7 @@ public class TeleOp_New extends OpMode {
     Collector collector;
     ElapsedTime shotTimer;
 
-    private double shooterSpeedRPM = -1700;
+    private double shooterSpeedRPM = 1700;
     private double backSpinnerSpeedRPM = 1700;
 
     boolean shooting = false;
@@ -185,6 +187,12 @@ public class TeleOp_New extends OpMode {
         telemetry.addData("Corr.", correction);
 //        telemetry.addData("DIST (EST)", shooter.getDistance());
 //        telemetry.addData("Limelight Ta", limelight.getTa());
+
+        telemetry.addLine("New RobotDebug Data \n __________________________________");
+        telemetry.addData("at speed?", shooter.atSpeed());
+        telemetry.addData("speed margin", Arrays.toString(shooter.getSpeedMargin()));
+        telemetry.addData("shooting", shooting);
+        telemetry.addData("shot timer", shotTimer.milliseconds());
 
         telemetry.update();
     }

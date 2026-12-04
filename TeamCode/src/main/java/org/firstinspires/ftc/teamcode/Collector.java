@@ -24,7 +24,7 @@ public class Collector {
         collectorMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "collector");
         collectorMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         collectorMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);  // WITH OUT!
-        collectorMotor.setDirection(FORWARD);
+        collectorMotor.setDirection(REVERSE);
     }
 
     public void setCollectorSpeed(CollectorMode speed) {
@@ -37,13 +37,13 @@ public class Collector {
 
     public void setCollector() {
         if (collectorSpeed == CollectorMode.IDLE) {
-            collectorMotor.setDirection(FORWARD);
+            collectorMotor.setDirection(REVERSE);
             collectorMotor.setPower(COLLECTOR_LOW_POWER);
         } else if (collectorSpeed == CollectorMode.COLLECT) {
-            collectorMotor.setDirection(FORWARD);
+            collectorMotor.setDirection(REVERSE);
             collectorMotor.setPower(COLLECTOR_HIGH_POWER);
         } else if (collectorSpeed == CollectorMode.REVERSED) {
-            collectorMotor.setDirection(REVERSE);
+            collectorMotor.setDirection(FORWARD);
             collectorMotor.setPower(COLLECTOR_HIGH_POWER);
         }
     }

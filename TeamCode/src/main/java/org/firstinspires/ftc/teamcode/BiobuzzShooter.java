@@ -50,7 +50,7 @@ public class BiobuzzShooter {
         pollenMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "pollenShooter");
         pollenMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         pollenMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);  // WITH OUT!
-        pollenMotor.setDirection(DcMotor.Direction.FORWARD);
+        pollenMotor.setDirection(DcMotor.Direction.REVERSE);
 
         pollenServo = hardwareMap.get(Servo.class, "pollenServo");
 
@@ -82,10 +82,10 @@ public class BiobuzzShooter {
 
     public void setShooterServos(boolean open) {
         if (open) {
-            nectarServo.setPosition(0.15);
-            pollenServo.setPosition(0.5);
+            nectarServo.setPosition(0.4);
+            pollenServo.setPosition(0.55);
         } else {
-            nectarServo.setPosition(0.65);
+            nectarServo.setPosition(0.95);
             pollenServo.setPosition(0.1);
         }
     }
@@ -124,8 +124,12 @@ public class BiobuzzShooter {
 //    }
 
     public boolean atSpeed() {
-        return (1 - errorMargin) * targetVelocity > this.getVelocity() &&
+        return  ((1 - errorMargin) * targetVelocity) > this.getVelocity() &&
                 this.getVelocity() > (1 + errorMargin) * targetVelocity;
+    }
+
+    public double[] getSpeedMargin() {
+        return new double[] {((1 - errorMargin) * targetVelocity), (1 + errorMargin) * targetVelocity};
     }
 
     public int getTicks() {

@@ -25,7 +25,7 @@ public class  ServoTester extends OpMode {
 //
 //    }
 
-    String DEVICE_NAME = "nectarServo";
+    String DEVICE_NAME = "pollenServo";
 
     Servo   servo;
     double  position = 0.5;
