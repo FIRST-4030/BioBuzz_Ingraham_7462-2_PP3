@@ -128,7 +128,7 @@ public class LimeLightLSPark extends OpMode {
                     collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
                     shooter.setShooterServos(false);
                     shooter.resetTargetVelocity();
-                    shooter.setBackSpinTargetVelocity(1700);
+                    //shooter.setBackSpinTargetVelocity(1700);
                 }),
                 follow(follower, startToShoot()),
                 instant(() -> shooter.setTargetVelocity(-1700)),

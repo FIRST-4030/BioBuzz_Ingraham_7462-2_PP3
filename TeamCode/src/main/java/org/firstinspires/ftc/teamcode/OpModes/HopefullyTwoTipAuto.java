@@ -154,7 +154,7 @@ public class HopefullyTwoTipAuto extends OpMode {
             instant(()->{
                 shooter.setShooterServos(false);
                 shooter.resetTargetVelocity();
-                shooter.setBackSpinTargetVelocity(backSpinTargetVelo);
+                //shooter.setBackSpinTargetVelocity(backSpinTargetVelo);
                 shooter.setTargetVelocity(targetVelo);
             }),
             waitUntil(() -> limelight.canSeeTagWithID(tagsToLookFor)),

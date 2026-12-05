@@ -10,7 +10,6 @@ public class BiobuzzShooter {
 
     DcMotorEx nectarMotor;
     DcMotorEx pollenMotor;
-//    DcMotorEx backSpinMotor;
 
     Servo nectarServo;
     Servo pollenServo;
@@ -21,17 +20,12 @@ public class BiobuzzShooter {
     private static final double TICKS_REV = 28;
     private static final double errorMargin = 0.02;
 
-    private double Kvelo = 0.00034; // power multiplier for rotations per second
-    private double Kp = 0.0045; // FeedBack term is Kp (proportional term)
+    private double Kvelo = -0.000252; // power multiplier for rotations per second
+    private double Kp = -0.00244; // FeedBack term is Kp (proportional term)
     private double veloPower = 0;
     private double veloError;
-    private double backKvelo = 0.000174; // power multiplier for rotations per second
-    private double backKp = 0.00038; // FeedBack term is Kp (proportional term)
-    private double backVeloPower = 0;
-    private double backVeloError;
 
     public double targetVelocity = 0;
-    public double backTargetVelo = 0;
     public double SHOOTER_CLOSE_SPEED = -1400;
     public double SHOOTER_FAR_SPEED = -1800;
 
@@ -43,19 +37,16 @@ public class BiobuzzShooter {
         nectarMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "nectarShooter");
         nectarMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         nectarMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);  // WITH OUT!
-        nectarMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        nectarMotor.setDirection(DcMotorSimple.Direction.FORWARD);
 
         nectarServo = hardwareMap.get(Servo.class, "nectarServo");
 
         pollenMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "pollenShooter");
         pollenMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         pollenMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);  // WITH OUT!
-        pollenMotor.setDirection(DcMotor.Direction.REVERSE);
+        pollenMotor.setDirection(DcMotor.Direction.FORWARD);
 
         pollenServo = hardwareMap.get(Servo.class, "pollenServo");
-
-//        backSpinMotor = (DcMotorEx) hardwareMap.get(DcMotor.class, "backSpinMotor");
-//        backSpinMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         this.limelight = limelight;
     }
@@ -68,17 +59,7 @@ public class BiobuzzShooter {
         double setPower = targetVelocity * Kvelo + veloPower;
         nectarMotor.setPower(setPower);
         pollenMotor.setPower(setPower);
-
-//        double pollenBackCurrentVelocity = getBackSpinVelocity();
-//        backVeloError = backTargetVelo - pollenBackCurrentVelocity;
-        backVeloPower = backVeloError * backKp;
-        double setBackPower = backTargetVelo * backKvelo + backVeloPower;
-//        setBackSpinPower(setBackPower);
     }
-
-//    public void setBackSpinPower(double power) {
-//        backSpinMotor.setPower(power);
-//    }
 
     public void setShooterServos(boolean open) {
         if (open) {
@@ -107,10 +88,6 @@ public class BiobuzzShooter {
         this.targetVelocity = velocity;
     }
 
-    public void setBackSpinTargetVelocity(double velocity) {
-        this.backTargetVelo = velocity;
-    }
-
     public double getPower() {
         return nectarMotor.getPower();
     }
@@ -118,10 +95,6 @@ public class BiobuzzShooter {
     public double getVelocity() {
         return (nectarMotor.getVelocity() / TICKS_REV) * 60 * GEAR_RATIO;
     }
-
-//    public double getBackSpinVelocity() {
-//        return (backSpinMotor.getVelocity() / TICKS_REV) * 60;
-//    }
 
     public boolean atSpeed() {
         return  ((1 - errorMargin) * targetVelocity) > this.getVelocity() &&

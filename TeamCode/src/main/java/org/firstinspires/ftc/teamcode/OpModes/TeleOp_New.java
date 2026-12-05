@@ -21,14 +21,12 @@ public class TeleOp_New extends OpMode {
 
     IMU imu;
     Limelight limelight;
-    BiobuzzLimelight limelightB;
     Chassis chassis;
     BiobuzzShooter shooter;
     Collector collector;
     ElapsedTime shotTimer;
 
     private double shooterSpeedRPM = 1700;
-    private double backSpinnerSpeedRPM = 1700;
 
     boolean shooting = false;
 
@@ -42,7 +40,6 @@ public class TeleOp_New extends OpMode {
 
         imu = hardwareMap.get(IMU.class, "imu");
         limelight = new Limelight(hardwareMap);
-        limelightB = new BiobuzzLimelight(hardwareMap);
         chassis = new Chassis(hardwareMap);
         chassis.setMaxSpeed(1.0);
         collector = new Collector(hardwareMap);
@@ -122,10 +119,6 @@ public class TeleOp_New extends OpMode {
             shooterSpeedRPM += 50;
         } else if (gamepad1.dpadDownWasPressed()) {
             shooterSpeedRPM -= 50;
-        } else if (gamepad1.dpadRightWasPressed()) {
-            backSpinnerSpeedRPM += 100;
-        } else if (gamepad1.dpadLeftWasPressed()) {
-            backSpinnerSpeedRPM -= 100;
         }
     }
 
@@ -135,7 +128,6 @@ public class TeleOp_New extends OpMode {
         } else if (gamepad1.rightBumperWasPressed()) {
             shooting = true;
             shotTimer.reset();
-            shooter.setBackSpinTargetVelocity(0);
         } else if (gamepad1.left_trigger_pressed) {
             collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
             collector.setCollector();
@@ -151,7 +143,6 @@ public class TeleOp_New extends OpMode {
 
             shooter.setTargetVelocity(0);
             shooter.setShooterServos(false);
-            shooter.setBackSpinTargetVelocity(0);
         }
     }
 
@@ -159,7 +150,6 @@ public class TeleOp_New extends OpMode {
         collector.setCollectorSpeed(Collector.CollectorMode.IDLE);
         collector.setCollector();
         shooter.setTargetVelocity(shooterSpeedRPM);
-        shooter.setBackSpinTargetVelocity(backSpinnerSpeedRPM);
 
         if (shooter.atSpeed() && shotTimer.milliseconds() <= 3000) {
             shooter.setShooterServos(true);
@@ -174,25 +164,10 @@ public class TeleOp_New extends OpMode {
         telemetry.addData("Shooter Velocity", shooter.getVelocity());
         telemetry.addData("Shooter Target Velocity", shooterSpeedRPM);
 
-        telemetry.addLine("-------");
-
-        telemetry.addData("Backspin Target", backSpinnerSpeedRPM);
-//        telemetry.addData("Backspin Velocity", shooter.getBackSpinVelocity());
-
         telemetry.addLine("---------");
 
         telemetry.addData("Aiming (HOLD Y)", inAimingLoop);
         telemetry.addData("Limelight x-err.", limelight.getXError());
-        telemetry.addData("Err.", error);
-        telemetry.addData("Corr.", correction);
-//        telemetry.addData("DIST (EST)", shooter.getDistance());
-//        telemetry.addData("Limelight Ta", limelight.getTa());
-
-        telemetry.addLine("New RobotDebug Data \n __________________________________");
-        telemetry.addData("at speed?", shooter.atSpeed());
-        telemetry.addData("speed margin", Arrays.toString(shooter.getSpeedMargin()));
-        telemetry.addData("shooting", shooting);
-        telemetry.addData("shot timer", shotTimer.milliseconds());
 
         telemetry.update();
     }

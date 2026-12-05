@@ -136,7 +136,7 @@ public class LimeLightRSPark extends OpMode {
                     shooter.setShooterServos(false);
                     shooter.resetTargetVelocity();
                     //shooter.setBackSpinPower(0.8);
-                    shooter.setBackSpinTargetVelocity(5000);
+                    //shooter.setBackSpinTargetVelocity(5000);
                     shooter.setTargetVelocity(-1460);
                 }),
                 follow(follower, startToShoot()),
