@@ -7,6 +7,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 public class BiobuzzShooter {
+    // TODO SHOULD HAVE ONLY 1 SHOOTER CLASS
+    // TODO THIS CLASS COULD OVERRIDE SHOOTER CLASS AND ADD SERVOS
 
     DcMotorEx nectarMotor;
     DcMotorEx pollenMotor;
@@ -14,9 +16,7 @@ public class BiobuzzShooter {
     Servo nectarServo;
     Servo pollenServo;
 
-    Limelight limelight;
-
-    private static final double GEAR_RATIO = 0.5;
+    private static final double GEAR_RATIO = 1;
     private static final double TICKS_REV = 28;
     private static final double errorMargin = 0.02;
 
@@ -47,8 +47,6 @@ public class BiobuzzShooter {
         pollenMotor.setDirection(DcMotor.Direction.FORWARD);
 
         pollenServo = hardwareMap.get(Servo.class, "pollenServo");
-
-        this.limelight = limelight;
     }
 
     public void overridePower() {
@@ -67,7 +65,7 @@ public class BiobuzzShooter {
             pollenServo.setPosition(0.55);
         } else {
             nectarServo.setPosition(0.95);
-            pollenServo.setPosition(0.1);
+            pollenServo.setPosition(0.05);
         }
     }
 

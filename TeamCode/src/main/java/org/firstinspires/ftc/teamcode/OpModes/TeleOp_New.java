@@ -26,7 +26,7 @@ public class TeleOp_New extends OpMode {
     Collector collector;
     ElapsedTime shotTimer;
 
-    private double shooterSpeedRPM = 1700;
+    private double shooterSpeedRPM = -1700;
 
     boolean shooting = false;
 
@@ -147,15 +147,18 @@ public class TeleOp_New extends OpMode {
     }
 
     public void shoot() {
-        collector.setCollectorSpeed(Collector.CollectorMode.IDLE);
+        collector.setCollectorSpeed(Collector.CollectorMode.OFF);
         collector.setCollector();
         shooter.setTargetVelocity(shooterSpeedRPM);
 
-        if (shooter.atSpeed() && shotTimer.milliseconds() <= 3000) {
+        if (shooter.atSpeed() && shotTimer.milliseconds() <= 4000) {
             shooter.setShooterServos(true);
-            collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
+
+            if (shotTimer.milliseconds() > 2000) {
+                collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
+            }
             collector.setCollector();
-        } else if (shotTimer.milliseconds() > 3000) {
+        } else if (shotTimer.milliseconds() > 4000) {
             shooting = false;
         }
     }

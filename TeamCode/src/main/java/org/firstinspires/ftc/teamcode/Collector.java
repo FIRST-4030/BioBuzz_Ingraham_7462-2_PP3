@@ -16,7 +16,8 @@ public class Collector {
     public enum CollectorMode {
         IDLE,
         COLLECT,
-        REVERSED
+        REVERSED,
+        OFF
     }
 
     CollectorMode collectorSpeed;
@@ -45,6 +46,9 @@ public class Collector {
         } else if (collectorSpeed == CollectorMode.REVERSED) {
             collectorMotor.setDirection(FORWARD);
             collectorMotor.setPower(COLLECTOR_HIGH_POWER);
+        } else if (collectorSpeed == CollectorMode.OFF) {
+            collectorMotor.setDirection(REVERSE);
+            collectorMotor.setPower(0);
         }
     }
 }
